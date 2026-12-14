@@ -152,6 +152,10 @@
       color: var(--primary);
       border-color: var(--primary);
     }
+    .nav-pill-highlight {
+      color: var(--badge-text);
+      border-color: rgba(255, 153, 31, 0.45);
+    }
     .content-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -159,11 +163,9 @@
       padding: 24px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.25);
     }
-    /* Markdown Styles */
     .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
       scroll-margin-top: 30px;
     }
-        /* Responsive Images & Google Play Badge */
     .markdown-body img {
       max-width: 100%;
       height: auto;
@@ -171,7 +173,7 @@
     }
     .markdown-body img[src*="badge"],
     .markdown-body a[href*="play.google.com"] img {
-      max-width: 200px; /* Scales the Play badge to standard mobile badge size */
+      max-width: 200px;
       height: auto;
       margin: 8px 0 16px 0;
     }
@@ -290,7 +292,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Header -->
     <div class="header">
       <div class="header-title-row">
         <div class="app-title">
@@ -306,24 +307,23 @@
       </p>
 
       <div class="controls">
-        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search topics (e.g. SOCKS, VPN, Camera, Port, Split)..." oninput="filterContent()">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search topics (e.g. Proxy Chain, SOCKS, VPN, Bypass LAN, Cellular)..." oninput="filterContent()">
         <button class="btn" onclick="fetchAndRender()">🔄 Refresh from GitHub</button>
         <button class="btn btn-secondary" onclick="window.open('https://github.com/gyanaditya/AutoWIFI--Dual-Network-Engine/blob/main/Wiki', '_blank')">GitHub Source</button>
       </div>
     </div>
 
-    <!-- Quick Navigation Pills -->
     <div class="quick-nav">
       <a href="#quick-start" class="nav-pill">Quick Start</a>
       <a href="#network-modes" class="nav-pill">Network Modes</a>
       <a href="#protocols" class="nav-pill">Protocols</a>
       <a href="#socks5-proxy" class="nav-pill">SOCKS5 Proxy</a>
       <a href="#vpn-and-app-split-routing" class="nav-pill">VPN &amp; Split</a>
+      <a href="#proxy-chain" class="nav-pill nav-pill-highlight">Proxy Chain</a>
       <a href="#reverse-hotspot" class="nav-pill">Reverse Hotspot</a>
       <a href="#troubleshooting" class="nav-pill">Troubleshooting</a>
     </div>
 
-    <!-- Rendered Markdown Body -->
     <div class="content-card">
       <div id="content" class="markdown-body">Rendering content...</div>
       <div class="status-bar">
@@ -337,18 +337,16 @@
     const rawUrl = 'https://raw.githubusercontent.com/gyanaditya/AutoWIFI--Dual-Network-Engine/refs/heads/main/Wiki';
     let fullHtml = '';
 
-    // Slugify helper: matches standard GitHub markdown anchor IDs
     function slugify(text) {
       return (text || '')
-        .replace(/<[^>]*>/g, '') // remove HTML tags
+        .replace(/<[^>]*>/g, '')
         .toLowerCase()
         .trim()
-        .replace(/[^\w\s-]/g, '') // remove special punctuation
-        .replace(/[\s_-]+/g, '-') // collapse spaces into hyphens
-        .replace(/^-+|-+$/g, ''); // strip leading/trailing hyphens
+        .replace(/[^\w\s-]/g, '')
+        .replace(/[\s_-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
     }
 
-    // Configure marked renderer to attach id="slug" to all headings
     marked.use({
       renderer: {
         heading(item) {
@@ -381,8 +379,6 @@
       document.getElementById('content').innerHTML = fullHtml;
       document.getElementById('statusText').textContent = 'Status: ' + status;
       document.getElementById('charCount').textContent = mdText.length + ' characters';
-
-      // If URL already has a hash (#quick-start), scroll to it after rendering
       scrollToHash(window.location.hash);
     }
 
@@ -397,7 +393,6 @@
       }, 80);
     }
 
-    // Intercept clicks on internal #anchor links for smooth scrolling
     document.addEventListener('click', function(e) {
       const anchor = e.target.closest('a[href^="#"]');
       if (anchor) {
@@ -407,7 +402,6 @@
           const el = document.getElementById(id);
           if (el) {
             e.preventDefault();
-            // Clear active search if present so the full document is visible
             const searchInput = document.getElementById('searchInput');
             if (searchInput && searchInput.value.trim() !== '') {
               searchInput.value = '';
