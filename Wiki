@@ -1,13 +1,13 @@
 # AutoWifi Help Center
 
-> Configure dual-network routing, SOCKS5, VPN, SSH tunneling, and port forwarding on Android.
+> Configure dual-network routing, SOCKS5, VPN, SSH tunneling, port forwarding, and visual Proxy Chain routing on Android.
 
 [![Get it on Google Play](https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png)](https://play.google.com/store/apps/details?id=com.gyan.autowifi)
 > [![AutoWIFI App Icon](https://play-lh.googleusercontent.com/itezIROK6yPcrI5GjW7Gk1aC2xnUpvd_BR4mQlNOS_zJ0SqPNWDZX9EDzNWiQMUmjlBPWUCpuneRjY5QhdpF=s180-rw)](https://play.google.com/store/apps/details?id=com.gyan.autowifi)
 >
 > ### [AutoWIFI - Dual Network Engine](https://play.google.com/store/apps/details?id=com.gyan.autowifi)
 > **Developer:** Dr. Gyanaditya Mourya  
-> `Android Tools` · Dual Network · VPN Split · SOCKS5  
+> `Android Tools` · Dual Network · VPN Split · SOCKS5 · Proxy Chain  
 >
 > **[▶ Install on Play Store](https://play.google.com/store/apps/details?id=com.gyan.autowifi)**
 
@@ -20,27 +20,30 @@
 | Want to… | Start here |
 | --- | --- |
 | Connect to a Wi-Fi network and keep mobile data available | [Network modes](#network-modes) |
-| Route selected apps through Wi-Fi | [VPN and app-split routing](#vpn-and-app-split-routing) |
-| Let another device use a SOCKS proxy | [SOCKS5 proxy](#socks5-proxy) |
+| Route selected apps through Wi-Fi (with live hot-reload) | [VPN and app-split routing](#vpn-and-app-split-routing) |
+| Let another device use a SOCKS5 proxy (TCP + UDP) | [SOCKS5 proxy](#socks5-proxy) |
 | Share mobile data through a reverse hotspot setup | [Reverse hotspot](#reverse-hotspot) |
-| Configure SSH or port forwarding | [SSH tunneling](#ssh-tunneling) · [Port forwarding](#port-forwarding-only) |
+| Build visual per-app / DNS / Geo / External Proxy chains | [Proxy Chain](#proxy-chain) |
+| Configure SSH or port forwarding | [SSH tunneling](#ssh-tunneling) · [Port forwarding only](#port-forwarding-only) |
 | Fix a connection problem | [Troubleshooting](#troubleshooting) |
 
 ## What the app screen does
 
-AutoWifi's main screen is where you choose a network mode, configure a connection, select a protocol, save the configuration, and start or stop the service. Labels and layout may vary between app versions; the [Google Play listing](https://play.google.com/store/apps/details?id=com.gyan.autowifi) has the current app details and screenshots.
+AutoWifi's main screen is where you choose a network mode, configure a connection, select a protocol, save the configuration, switch to **Proxy Chain**, and start or stop the service. Labels and layout may vary between app versions; the [Google Play listing](https://play.google.com/store/apps/details?id=com.gyan.autowifi) has the current app details and screenshots.
 
 | Main-screen control | What it is for |
 | --- | --- |
-| **Network Mode** | Choose Wi-Fi Mode or Direct Mode. |
-| **SSID and password** | Enter a Wi-Fi network or choose one from the scan dialog. Leave the password blank for an open network. |
-| **Protocol** | Select SOCKS, VPN, SSH, or Port Forwarding Only. |
+| **Proxy Chain toggle** | Switch between the Regular UI and the visual **Proxy Chain** canvas (`sing-box` engine). Locked while the service is running. |
+| **Network Mode** | Choose **Wi-Fi Mode** (connect to a specific SSID via `WifiNetworkSpecifier`) or **Direct Mode**. |
+| **SSID, password & Hidden Wi-Fi** | Enter a Wi-Fi network or choose one from the scan dialog. Leave password blank for an open network, or enable **Hidden SSID** for non-broadcast networks. |
+| **BSSID / Auto-Roaming** | Optionally lock to a specific access point BSSID or allow automatic roaming across APs with the same SSID. |
+| **Protocol** | Select **SOCKS**, **VPN**, **SSH**, or **P.F only** (Port Forwarding Only). |
 | **Save** | Apply and lock the current configuration. |
-| **Start / Started** | Start the background service and check its ongoing notification for connection status. |
-| **Settings** | Configure service ports, routing preferences, app-split selection, and other options. |
-| **Profiles** | Save and switch between connection configurations. |
+| **Start / Stop** | Start or stop the background service and monitor its ongoing notification for live dual-network status. |
+| **Settings** | Configure service ports, VPN split-app routing, SOCKS Wi-Fi/Cellular route, Bypass LAN, Biometric App Lock, JSON Backup & Restore, diagnostics, and reset options. |
+| **Profiles** | Save, load, edit, and switch between connection configurations. |
 
-> **First time here?** Pick a mode, enter the required network or server details, select a protocol, tap **Save**, and then tap **Start**.
+> **First time here?** Pick a mode, enter the required network or server details, select a protocol, tap **Save**, and then tap **Start**. Want per-app visual routing, DNS over HTTPS/TLS, Geo filters, or external proxy servers? Toggle **Proxy Chain** at the top of the screen.
 
 ## Contents
 
@@ -49,9 +52,11 @@ AutoWifi's main screen is where you choose a network mode, configure a connectio
 3. [Network modes](#network-modes)
 4. [Protocols](#protocols)
 5. [Reverse hotspot](#reverse-hotspot)
-6. [Profiles and settings](#profiles-and-settings)
-7. [Network diagnostics](#network-diagnostics)
-8. [Troubleshooting](#troubleshooting)
+6. [Proxy Chain](#proxy-chain)
+7. [Profiles and settings](#profiles-and-settings)
+8. [Network diagnostics](#network-diagnostics)
+9. [Troubleshooting](#troubleshooting)
+10. [Credits](#credits)
 
 ## Permissions
 
@@ -59,128 +64,236 @@ Android may request permissions or system approval as you use features that need
 
 | Permission or approval | Why it may be needed |
 | --- | --- |
-| Location / nearby Wi-Fi access | Android may require this for discovering Wi-Fi networks and reading network details. AutoWifi states that it does not track physical GPS location. |
-| Notifications | Shows the foreground service notification and connection status on supported Android versions. |
+| Location / nearby Wi-Fi access | Android requires this for discovering Wi-Fi networks and reading SSID/BSSID details. AutoWifi does not track physical GPS location. |
+| Notifications | Shows the foreground service notification, live connection status, and mid-service network drop alerts (e.g., if mobile data is turned off while Cellular Route is active). |
 | VPN approval | Android requires explicit user approval before an app can start a `VpnService` tunnel. |
-| Installed-app visibility | Used to show apps in the app-split selection screen. |
-| Biometric authentication | Used for the app's optional biometric-protection features. |
+| Installed-app visibility | Used to list installed apps in the Regular UI App-Split picker and Proxy Chain Single/Multi-App nodes. |
+| Biometric authentication | Used for the optional **Biometric App Lock** feature. |
 
 Only grant permissions that match features you intend to use. Android can show different permission names or prompts depending on OS version.
 
 ## Quick start
 
 1. Open AutoWifi and choose **Wi-Fi Mode** or **Direct Mode**.
-2. In Wi-Fi Mode, enter the SSID and password, or select a network from the scan dialog. For an open network, leave the password blank.
+2. In Wi-Fi Mode, enter the SSID and password, or select a network from the scan dialog. Leave the password blank for an open network, and check **Hidden SSID** if the network does not broadcast its name.
 3. Select a protocol: **SOCKS**, **VPN**, **SSH**, or **P.F only** (Port Forwarding Only).
-4. Configure protocol-specific options, if needed.
+4. Configure protocol-specific options in **Settings**, if needed.
 5. Tap **Save** to apply the configuration.
-6. Tap **Start**. Check the ongoing notification for service status.
+6. Tap **Start**. Check the ongoing notification for live service and dual-network status.
 
 ## Network modes
 
 ### Wi-Fi Mode
 
-Use Wi-Fi Mode when AutoWifi should connect to the Wi-Fi network you specify. Depending on the selected protocol and routing settings, AutoWifi can use Wi-Fi for configured traffic while other device traffic continues to use the system's normal network route.
+Use Wi-Fi Mode when AutoWifi should connect to the Wi-Fi network you specify using Android's `WifiNetworkSpecifier`. Depending on the selected protocol and routing settings, AutoWifi routes configured traffic over that Wi-Fi interface while keeping cellular connectivity available for other device traffic.
 
-**Typical use:** use Wi-Fi for selected traffic while keeping cellular connectivity available for other apps.
+- **Hidden SSID support:** Works with non-broadcast Wi-Fi networks when the Hidden toggle is enabled.
+- **BSSID / Auto-Roaming:** Bind to a specific router MAC (BSSID) or let Android roam between APs sharing the same SSID.
+
+**Typical use:** Use a camera, drone, IoT, or secondary Wi-Fi network for selected apps while keeping mobile data active for everything else.
 
 ### Direct Mode
 
-Use Direct Mode when you do not want AutoWifi to connect to a specified SSID. It starts the selected local service or tunnel over an available connection, subject to the feature's configuration.
+Use Direct Mode when you do not want AutoWifi to connect to a specified SSID. It starts the selected local service or tunnel directly over the device's available network(s).
 
-**Typical use:** testing a local proxy or creating an SSH connection over the network already in use.
+**Typical use:** Testing a local proxy, creating an SSH tunnel over the current connection, or using **Proxy Chain** without a secondary Wi-Fi connection.
 
 ## Protocols
 
 ### SOCKS5 proxy
 
-AutoWifi provides a SOCKS5 proxy. The documented default listening port is `9999`; check Settings for the current port and configuration.
+AutoWifi provides a full **SOCKS5** proxy supporting both **TCP (`CONNECT`)** and **UDP (`UDP ASSOCIATE`)**. The default listening port is `9999` (configurable in **Settings**).
 
-- A client connects to the phone's reachable IP address and configured SOCKS port.
-- SOCKS routing settings determine which network AutoWifi uses for outbound connections.
-- Only connect clients and devices you trust. A proxy reachable on a local network can allow other devices to send traffic through your phone.
+- **All-interface binding (`0.0.0.0`):** The proxy listens on `0.0.0.0:<port>`, making it reachable from `127.0.0.1:<port>` on the same device as well as from LAN/hotspot clients using the phone's IP address.
+- **Wi-Fi Route (with optional Bypass LAN):** Outbound SOCKS traffic uses the connected Wi-Fi network. Enable **Bypass LAN** to send private/local ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, `169.254.0.0/16`, `fc00::/7`, `fe80::/10`) directly without forcing them through the bound upstream socket.
+- **Cellular Route (fail-closed):** Outbound SOCKS traffic is bound directly to the cellular network via `Network.bindSocket()`. It fails closed if cellular data is disabled—it will **not** silently leak back onto Wi-Fi.
+- Only connect clients and devices you trust. A proxy reachable on a local network allows other devices on that network to send traffic through your phone.
 
 ### VPN and app-split routing
 
-VPN mode uses Android's `VpnService` and requires confirmation in Android when first enabled.
-
-In app-split mode, choose which apps should use the configured Wi-Fi route. The remaining apps use Android's other available network route, according to device and app behavior.
+VPN mode creates a local `VpnService` TUN tunnel (approved by Android on first use) and routes traffic through AutoWifi's dual-network engine.
 
 1. Open **Settings**.
-2. Choose **App-Split** routing.
-3. Open **Select Apps for Wi-Fi VPN**.
-4. Select the apps to include and save/apply the selection.
+2. Under **VPN Routing Mode**, choose **All Apps** or **App-Split**.
+3. If using **App-Split**, tap **Select Apps for Wi-Fi VPN** to pick the apps that should use the Wi-Fi route. Unselected apps stay on Android's normal network (cellular).
+4. Optionally enable **VPN Allow Bypass** (`allowBypass()`) so apps or system services can bypass the VPN when needed.
 5. Start VPN mode and approve Android's VPN prompt if shown.
+
+> **Live Hot-Reload:** In App-Split mode, updating your selected apps in **Settings** updates the running VPN tunnel immediately—no need to stop and restart the service.
 
 ### SSH tunneling
 
-Configure the SSH server hostname or IP address, port (commonly `22`), and authentication details. AutoWifi describes support for dynamic SOCKS-style forwarding and remote forwarding. Use credentials only for SSH servers you trust, and protect saved credentials with the app's available security options.
+Configure the SSH server hostname or IP address, port (commonly `22`), and authentication details. AutoWifi supports dynamic SOCKS-style forwarding and remote forwarding. Use credentials only for SSH servers you trust, and protect saved credentials with **Biometric App Lock**.
 
 ### Port forwarding only
 
-Choose **P.F only** when you need forwarding rules without enabling a full-device VPN or SOCKS service.
+Choose **P.F only** when you need TCP forwarding rules without enabling a full-device VPN or SOCKS service.
 
 1. Select **P.F only**.
 2. Open **Select Port Forward Rules**.
-3. Add a supported local or remote forwarding rule. A local rule is generally represented as `local_port → destination_host:destination_port`.
+3. Add a supported local or remote forwarding rule (for example, `local_port → destination_host:destination_port`).
 4. Save the configuration and start the service.
 
 ## Reverse hotspot
 
-Reverse hotspot setup uses a SOCKS proxy so another device can send traffic through AutoWifi. It does not mean that AutoWifi is itself creating a mobile hotspot.
+Reverse hotspot setup uses AutoWifi's SOCKS5 proxy so another device can send traffic through your phone's cellular connection over Wi-Fi. It does not require AutoWifi to create a mobile hotspot itself.
 
-1. On the other device, enable its hotspot and connect your AutoWifi phone to that hotspot in Wi-Fi Mode.
-2. In AutoWifi Settings, set SOCKS routing to **Cellular** (if available in your version).
-3. Select SOCKS mode and start the service.
+1. On the other device, enable its hotspot and connect your AutoWifi phone to that hotspot in **Wi-Fi Mode**.
+2. In AutoWifi **Settings**, set **SOCKS Route** to **Cellular Route**.
+3. Select **SOCKS** protocol and start the service.
 4. Note the phone's IP address on the hotspot's local network and the configured SOCKS port (default `9999`).
 5. On the other device, configure a SOCKS5-capable client with that IP and port.
 
 Both devices must be able to reach each other on the local network. Hotspot isolation, firewall rules, carrier restrictions, or client configuration can prevent connections. Do not expose the proxy to an untrusted network.
 
+---
+
+## Proxy Chain
+
+**Proxy Chain** is AutoWifi's visual node-graph routing mode powered by **`sing-box`**. Instead of a single global route, you connect **App cards**, **Network/Proxy cards**, **DNS**, and **Filter** nodes with **Threads** to build custom per-app and per-destination routing pipelines.
+
+- **Switching modes:** Use the **Proxy Chain** toggle at the top of the screen to switch between Regular UI and Proxy Chain. Your selected UI mode is remembered across app restarts. While the service is running, the UI toggle is locked—stop the service first before switching back.
+- **Toolbar controls:**
+  - **Info (`i`):** Opens this Proxy Chain guide (`#proxy-chain`).
+  - **Settings (gear):** Opens Proxy Chain settings (`sing-box` core, DNS, routing, and dual-port options).
+  - **Auto-Arrange:** Organizes all cards cleanly on the canvas.
+  - **Start / Stop button:** Starts or stops the VPN & dual-network engine using your active graph.
+
+### Canvas building blocks: In, Out, Inbound, Outbound & Thread
+
+Every card on the canvas represents a stage in the packet flow:
+
+| Concept | Meaning |
+| --- | --- |
+| **In (Input socket)** | Left/top connection circle on a node where traffic *enters* that node. |
+| **Out (Output socket)** | Right/bottom connection circle on a node where traffic *leaves* that node toward the next step. |
+| **Inbound** | Where traffic enters the engine—for example, **AutoWifi Wi-Fi Inbound**, **AutoWifi Cellular Inbound**, **Single App**, or **Multi-App** cards. |
+| **Outbound** | Where traffic exits to the internet—for example, **Direct Bypass**, **Block**, an **External Server** (SOCKS5, VLESS, VMess, Trojan, Shadowsocks, WireGuard, SSH, Hysteria, TUIC, etc.), or **AutoWifi's Internal Dual-Network Server**. |
+| **Thread** | The wire connecting one card's **Out** to another card's **In**. Deleting or rewiring a thread changes the active route tag and packet path immediately on next start/apply. |
+
+### AutoWifi Hub & Permanent Parameter Cards
+
+The **AutoWifi Hub** sits on the canvas alongside its permanent parameter cards:
+
+- **Protocol Card:** Displays the active Proxy Chain protocol (`VPN` TUN engine).
+- **Mode Card:** Switches between **Wi-Fi Mode** (connects to the configured SSID via `WifiNetworkSpecifier`) and **Direct Mode** (uses the device's existing active network).
+  - *Note:* In **Direct Mode**, the Route selector card is grayed out because no secondary `WifiNetworkSpecifier` Wi-Fi interface is created.
+- **Route Card:** In **Wi-Fi Mode**, chooses whether the primary route targets **Wi-Fi** or **Cellular**.
+- **Live Network Status Indicators:**
+  - **Green Wi-Fi / Cellular icon:** That interface is active and healthy.
+  - **Red / Crossed icon:** That interface is disabled or disconnected. If mobile data is turned off mid-service while Cellular routing is active, AutoWifi fires a high-priority notification—tapping it opens Android's mobile data settings directly.
+
+### App Cards: Single App & Multi-App
+
+- **Single App Card:** Captures traffic for **one** specific installed app (for example, YouTube or Chrome) and sends it down whichever **Thread** is wired from its **Out** socket.
+- **Multi-App Card:** Groups **multiple** selected apps under a single card so they all share the same outbound thread (e.g., send all streaming apps over Wi-Fi while everything else uses Cellular).
+- **Removing an App Card:** Tap or long-tap the card to reveal the single **dustbin (delete)** action, then tap it to remove the card from the canvas.
+
+### Internal Server vs External Server
+
+| Card Type | What it is & when to use it |
+| --- | --- |
+| **Internal Server (AutoWifi Dual-Network Engine)** | Uses AutoWifi's own Wi-Fi (`WifiNetworkSpecifier`) and Cellular (`BindSocketToTarget`) interfaces directly inside `sing-box` with **zero extra loopback hops**. Use this when you want pure dual-network splitting on the device (Wi-Fi vs Cellular) without any third-party proxy server. |
+| **External Server** | Connects outbound traffic to a remote proxy/VPN server you configure or import: **SOCKS5, HTTP/HTTPS, Shadowsocks, VMess, VLESS, Trojan, Hysteria / Hysteria2, TUIC, SSH, WireGuard, AnyTLS,** or **Proxy Chain (chained hops)**. You can wire the External Server's own outbound through AutoWifi's Wi-Fi or Cellular interface. |
+
+### DNS Cards: DoH, DoT & UDP DNS
+
+Attach a **DNS** card to control how domain names are resolved inside the `sing-box` tunnel:
+
+- **DoH (DNS over HTTPS):** Encrypted DNS queries over HTTPS (e.g., `https://dns.google/dns-query`, `https://1.1.1.1/dns-query`). Prevents ISP/local DNS snooping.
+- **DoT (DNS over TLS):** Encrypted DNS over port `853` (`tls://...`).
+- **UDP DNS:** Standard unencrypted port `53` DNS (useful for local router/LAN DNS or when encrypted DNS is blocked).
+
+### Routing & Filter Cards: Domain / IP / Geo Filter, Direct Bypass & Block
+
+- **Domain / IP / Geo Filter:** Inspects destination domains, IP/CIDR ranges, or `geosite:` / `geoip:` databases (e.g., `geosite:cn`, `geoip:private`, `domain:example.com`, `192.168.0.0/16`) and branches matching traffic onto a different **Thread** than non-matching traffic.
+- **Direct Bypass:** Sends matched traffic directly out without passing through an external proxy server (for example, bypassing LAN IPs or local services).
+- **Block:** Drops matched traffic immediately (useful for blocking ads, trackers, telemetry domains, or unwanted hosts).
+
+### Proxy Chain Settings & Meaning
+
+Open **Settings (gear)** from the Proxy Chain toolbar to configure:
+
+| Setting | What it does |
+| --- | --- |
+| **Always use separate port for Cellular (`port+1`)** | Runs the primary SOCKS port on `servicePort` (honoring your chosen Route) **and** opens a dedicated Cellular-bound SOCKS server on `servicePort + 1` simultaneously. In **Direct Mode**, if the default network changes away from Cellular (for example, to Wi-Fi or Ethernet), AutoWifi automatically switches the `port+1` server to `bindSocket` on Cellular so Cellular clients never drop or leak. *(Does not affect Regular UI SOCKS/VPN.)* |
+| **FakeDNS** | Returns fast virtual IPs for DNS queries inside the TUN so `sing-box` can perform instant domain-based routing without waiting for real DNS round-trips. |
+| **Sniffing** | Inspects TLS SNI and HTTP `Host` headers on incoming connections so domain rules and Geo filters work even when an app connects by IP. |
+| **Bypass LAN** | Automatically routes private/local subnets directly instead of sending them through external proxies. |
+| **IPv6 Mode** | Controls whether IPv6 traffic is disabled, preferred, or routed normally (`Prefer IPv4`, `Prefer IPv6`, `Disable`, `Only IPv6`). |
+| **TUN MTU & Stack** | Adjusts virtual tunnel packet size (MTU) and TCP/IP stack (`gVisor`, `System`, or `Mixed`) for compatibility and throughput. |
+| **Traffic Statistics** | Enables live per-node uplink/downlink byte counters. |
+| **Log Level** | Sets `sing-box` diagnostic verbosity (`Error`, `Warn`, `Info`, `Debug`) for troubleshooting. |
+
+---
+
 ## Profiles and settings
 
 ### Profiles
 
-Use profiles to keep separate configurations for different networks or use cases. The app supports creating, activating, editing, and deleting profiles. The project documentation also describes backup and restore; check the current app UI before relying on a particular backup format or location.
+Use profiles to keep separate configurations for different networks or use cases. AutoWifi supports creating, activating, editing, and deleting profiles directly from the main screen.
 
-### Settings
+### Regular UI Settings
 
-Depending on the app version, Settings may include:
+Open **Settings** from the Regular UI to configure:
 
-- SOCKS or SSH service port
-- VPN full-device or app-split routing
-- SOCKS outbound network selection
-- Biometric protection
-- Reset or flush settings
+- **Service Port:** Sets the listening port for SOCKS5 (`0.0.0.0:<port>`, default `9999`) and SSH dynamic forwarding.
+- **VPN Routing Mode (`All Apps` vs `App-Split`):**
+  - **All Apps:** Routes all device apps through the AutoWifi VPN tunnel.
+  - **App-Split:** Opens **Select Apps for Wi-Fi VPN** to choose which apps use the Wi-Fi route. Supports **live hot-reload** while the VPN is running.
+  - **VPN Allow Bypass:** Enables Android's `allowBypass()` on the VPN builder so apps/system components can bypass the tunnel when permitted.
+- **Port Forwarding Rules:** Opens the rule editor for local and remote TCP port forwarding (`P.F only` and `SSH`).
+- **SOCKS Route:**
+  - **Wi-Fi Route:** Sends SOCKS5 traffic over the connected Wi-Fi network. Reveals the **Bypass LAN** sub-setting to exclude private subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, `169.254.0.0/16`, `fc00::/7`, `fe80::/10`).
+  - **Cellular Route:** Binds SOCKS5 outbound sockets directly to cellular (`Network.bindSocket()`), failing closed if mobile data is off. *(Hides Bypass LAN.)*
+- **Security — Biometric App Lock:** Requires fingerprint / face / device credential authentication whenever the app returns from the background.
+- **Backup & Restore:** Export your profiles and settings to a **JSON backup** file, or restore a previously saved JSON backup.
+- **Flush / Reset Settings:** Clears saved preferences and restores defaults.
+- **Help:** Opens this AutoWifi Help Center.
 
 ## Network diagnostics
 
-The app documentation describes diagnostic utilities such as ping, subnet scanning, port scanning, and Bonjour/mDNS discovery. Use network discovery tools only on networks and devices you own or are authorized to assess.
+AutoWifi includes built-in diagnostic utilities accessible from **Settings**:
+
+- **Ping:** Test latency and reachability to a host or IP.
+- **Subnet Scanner:** Discover active hosts on your local subnet.
+- **Port Scanner:** Check open TCP ports on a target host.
+- **Bonjour / mDNS Discovery:** Browse local network services advertised via mDNS.
+
+Use network discovery tools only on networks and devices you own or are authorized to assess.
 
 ## Troubleshooting
 
 ### “SSID is empty”
 
-Wi-Fi Mode needs a network name. Enter the SSID manually or choose a network from the scan dialog.
+Wi-Fi Mode needs a network name. Enter the SSID manually or choose a network from the scan dialog. If the network does not broadcast its name, enable **Hidden SSID**.
 
 ### Cannot connect to an open Wi-Fi network
 
-For app versions that support open networks, leave the password field blank. Verify the Android version, network security type, and AutoWifi version if connection still fails.
+Leave the password field blank. Verify that Location / Nearby Wi-Fi permission is granted and check the Android version and Wi-Fi security type if connection still fails.
 
 ### The service starts, but a client cannot reach the SOCKS proxy
 
-- Confirm the client is using the phone's IP address on the same reachable network.
-- Confirm the configured SOCKS port (default `9999`) and the selected routing mode.
-- Check that the hotspot or Wi-Fi network does not isolate connected clients.
+- Confirm the client is using the phone's IP address on the same reachable network (`0.0.0.0:<port>`).
+- Confirm the configured SOCKS port (default `9999`, or `port+1` in Proxy Chain dual-port mode) and the selected routing mode (**Wi-Fi Route** vs **Cellular Route**).
+- Check that the hotspot or Wi-Fi network does not have AP/client isolation enabled.
 - Keep the proxy limited to trusted networks.
+
+### Cellular Route shows no internet or mid-service alert
+
+Cellular Route is intentionally **fail-closed** so traffic never leaks onto Wi-Fi. Confirm mobile data is turned on in Android Settings (even while Wi-Fi is connected). If mobile data drops mid-service, tap the notification to jump straight to mobile data settings.
 
 ### VPN routing is not working as expected
 
-Confirm that Android's VPN prompt was approved, the intended routing mode and app selection were saved, and another VPN app is not taking over the device's VPN slot.
+Confirm that Android's VPN prompt was approved, the intended routing mode (`All Apps` vs `App-Split`) and app selection were saved, and no other VPN app is taking over Android's single VPN slot.
 
 ### Battery use is higher than expected
 
-Keeping Wi-Fi and cellular active together and running a VPN or proxy can use more power. Stop the service when it is not needed and review Android's battery usage screen.
+Keeping Wi-Fi and cellular active together and running a VPN or proxy uses more power. Stop the service when it is not needed and review Android's battery usage screen.
+
+## Credits
+
+- **`sing-box`** (SagerNet / MatsuriDayo `libcore`) — Powers the **Proxy Chain** core routing engine, TUN processing, protocol outbounds, DNS, and Geo filtering.
 
 ---
 [![Watch on YouTube](https://img.youtube.com/vi/vnnz_szNTP4/hqdefault.jpg)](https://www.youtube.com/watch?v=vnnz_szNTP4 "Click to watch on YouTube")
